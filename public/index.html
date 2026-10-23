@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElevenLabs TTS Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090a0f;
+      --card-bg: #12141c;
+      --card-border: #1f2333;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-glow: rgba(79, 70, 229, 0.35);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --accent: #06b6d4;
+      --wa-green: #00a884;
+      --wa-green-light: #25d366;
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(ellipse at top, #181c2e 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .header-badges {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(79, 70, 229, 0.15);
+      border: 1px solid rgba(79, 70, 229, 0.4);
+      color: #a5b4fc;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .credits-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .credits-badge.low {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #f87171;
+    }
+
+    h1 {
+      font-size: 2.25rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 1.25rem;
+      padding: 1.75rem;
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 760px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .btn-preview-voice {
+      background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: #38bdf8;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 0.4rem;
+      padding: 0.15rem 0.5rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: all 0.2s;
+    }
+
+    .btn-preview-voice:hover {
+      background: rgba(6, 182, 212, 0.25);
+      color: #fff;
+    }
+
+    select, textarea {
+      width: 100%;
+      background: #0b0d14;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 140px;
+      line-height: 1.6;
+    }
+
+    .tags-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .toolbar-label {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-right: 0.25rem;
+    }
+
+    .tag-chip {
+      background: #191c28;
+      border: 1px solid #2e354a;
+      color: #38bdf8;
+      border-radius: 0.5rem;
+      padding: 0.25rem 0.55rem;
+      font-size: 0.75rem;
+      font-family: monospace;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tag-chip:hover {
+      background: #252c42;
+      border-color: #38bdf8;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.75rem 0 1.25rem;
+    }
+
+    .prompt-btn {
+      background: #1a1e2e;
+      border: 1px solid #2d3348;
+      color: #94a3b8;
+      border-radius: 9999px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .prompt-btn:hover {
+      background: #252b42;
+      color: #f1f5f9;
+      border-color: #4b5563;
+    }
+
+    .prompt-btn.highlight {
+      border-color: rgba(236, 72, 153, 0.4);
+      background: rgba(236, 72, 153, 0.1);
+      color: #f472b6;
+    }
+
+    .prompt-btn.highlight:hover {
+      background: rgba(236, 72, 153, 0.2);
+      color: #fbcfe8;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .left-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .cost-info {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .cost-highlight {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .right-buttons {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    button.btn-optimize {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border: none;
+      border-radius: 0.75rem;
+      padding: 0.7rem 1.1rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+      transition: all 0.2s;
+    }
+
+    button.btn-optimize:hover {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+    }
+
+    button.btn-test-short {
+      background: #1e2436;
+      border: 1px solid #333f5c;
+      color: #facc15;
+      border-radius: 0.75rem;
+      padding: 0.8rem 1.1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s;
+    }
+
+    button.btn-test-short:hover:not(:disabled) {
+      background: #29324c;
+      border-color: #facc15;
+      transform: translateY(-1px);
+    }
+
+    button.btn-primary {
+      background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+      color: #fff;
+      border: none;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1.6rem;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 14px var(--primary-glow);
+      transition: all 0.2s;
+    }
+
+    button.btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px var(--primary-glow);
+      filter: brightness(1.08);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* WHATSAPP-STYLE WAVEFORM PLAYER */
+    .audio-player-box {
+      margin-top: 1.5rem;
+      background: #0b0e14;
+      border: 1px solid #1e2538;
+      border-radius: 1.25rem;
+      padding: 1.25rem 1.5rem;
+      display: none;
+      animation: fadeIn 0.3s ease-in-out;
+      box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .audio-player-box.visible {
+      display: block;
+    }
+
+    .player-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .player-tag {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--wa-green-light);
+    }
+
+    .player-tag svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .cached-notice {
+      font-size: 0.75rem;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.4rem;
+      display: none;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn-download {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: #182030;
+      border: 1px solid #28354d;
+      padding: 0.4rem 0.8rem;
+      border-radius: 0.5rem;
+      transition: all 0.2s;
+    }
+
+    .btn-download:hover {
+      color: #fff;
+      background: #222d44;
+      border-color: #38bdf8;
+    }
+
+    /* Waveform Bubble Row */
+    .waveform-bubble {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #111622;
+      border: 1px solid #1c2336;
+      border-radius: 1rem;
+      padding: 0.85rem 1.25rem;
+    }
+
+    .play-btn-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00c675 0%, #00a884 100%);
+      border: none;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(0, 168, 132, 0.45);
+      transition: all 0.18s ease;
+    }
+
+    .play-btn-circle:hover {
+      transform: scale(1.06);
+      filter: brightness(1.1);
+    }
+
+    .play-btn-circle:active {
+      transform: scale(0.96);
+    }
+
+    .play-btn-circle svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .mic-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(0, 168, 132, 0.15);
+      border: 1px solid rgba(0, 168, 132, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--wa-green-light);
+      flex-shrink: 0;
+    }
+
+    .mic-avatar svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+    }
+
+    .waveform-area {
+      flex: 1;
+      height: 52px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    canvas#waveformCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .waveform-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .time-badge {
+      font-family: monospace;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .speed-chip {
+      background: #1c2233;
+      border: 1px solid #2e384e;
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 9999px;
+      padding: 0.18rem 0.55rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .speed-chip:hover {
+      background: #2a354f;
+      color: var(--wa-green-light);
+      border-color: var(--wa-green-light);
+    }
+
+    .spinner {
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-badges">
+        <div class="badge">🎙️ ElevenLabs Text-to-Speech Studio</div>
+        <div class="credits-badge" id="creditsBadge" title="Consumo da conta ElevenLabs">
+          ⚡ Carregando saldo...
+        </div>
+      </div>
+      <h1>Direção de Voz & Síntese com IA</h1>
+      <p class="subtitle">Adicione direção de cena, emoções e entonação natural economizando seus créditos.</p>
+    </header>
+
+    <div class="card">
+      <div class="grid-3">
+        <div>
+          <div class="label-row">
+            <label for="voiceSelect">Voz</label>
+            <button class="btn-preview-voice" id="btnPreviewVoice" type="button" onclick="playVoicePreview()" title="Toca amostra pré-gravada oficial sem gastar seus créditos!">
+              🎧 Amostra Grátis (0 cr)
+            </button>
+          </div>
+          <select id="voiceSelect" onchange="onVoiceChange()">
+            <option value="EXAVITQu4vr4xnSDxMaL" selected>Sarah (Suave, Expressiva)</option>
+            <option value="XB0fDUnXU5powFXDhCwa">Charlotte (Conversacional)</option>
+            <option value="JBFqnCBsd6RMkjVDRZzb">George (Narrativo, Britânico)</option>
+            <option value="onwK4e9ZLuTAKqWW03F9">Daniel (Profundo, Autoritário)</option>
+            <option value="pFZP5JQG7iQjIQuC4Bku">Lily (Jovem, Animada)</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="label-row">
+            <label for="modelSelect">Modelo</label>
+            <span id="modelDiscountBadge" style="font-size: 0.72rem; color: #a5b4fc;">1x crédito</span>
+          </div>
+          <select id="modelSelect" onchange="updateCostEstimate()">
+            <option value="eleven_v4" selected>Eleven v4 (Qualidade Máxima & Tags)</option>
+            <option value="eleven_flash_v2_5">Eleven Flash v2.5 (50% OFF Créditos & Rápido)</option>
+            <option value="eleven_multilingual_v2">Eleven Multilingual v2 (Long-form)</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="label-row">
+            <label for="expressivenessSelect">Expressividade (Stability)</label>
+          </div>
+          <select id="expressivenessSelect">
+            <option value="0.35" selected>Muito Expressiva (0.35 - Ideal p/ Emoções)</option>
+            <option value="0.50">Equilibrada (0.50 - Padrão)</option>
+            <option value="0.75">Estável / Neutra (0.75 - Audiolivro Clássico)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tags-toolbar">
+        <span class="toolbar-label">Inserir Direção de Cena:</span>
+        <button type="button" class="tag-chip" onclick="insertTag('[warmly]')">[warmly]</button>
+        <button type="button" class="tag-chip" onclick="insertTag('[thoughtful]')">[thoughtful]</button>
+        <button type="button" class="tag-chip" onclick="insertTag('[whispers]')">[whispers]</button>
+        <button type="button" class="tag-chip" onclick="insertTag('[smiles]')">[smiles]</button>
+        <button type="button" class="tag-chip" onclick="insertTag('[laughs]')">[laughs]</button>
+        <button type="button" class="tag-chip" onclick="insertTag('[excited]')">[excited]</button>
+        <button type="button" class="tag-chip" onclick="insertTag('[sighs]')">[sighs]</button>
+        <button type="button" class="tag-chip" onclick="insertTag('...')">... (pausa)</button>
+        <button type="button" class="tag-chip" onclick="insertTag(' — ')">— (respiro)</button>
+      </div>
+
+      <label for="textInput">Texto do Roteiro / Fala</label>
+      <textarea id="textInput" placeholder="Digite ou cole aqui o texto que você quer transformar em fala..."></textarea>
+
+      <div class="quick-prompts">
+        <span style="font-size: 0.8rem; color: #64748b; align-self: center;">Exemplos:</span>
+        <button class="prompt-btn highlight" type="button" onclick="loadCamilaText()">✨ Camila (Texto Otimizado)</button>
+        <button class="prompt-btn" type="button" onclick="loadCamilaRaw()">Camila (Texto Bruto)</button>
+        <button class="prompt-btn" type="button" onclick="setPrompt('[whispers] Era uma noite escura e silenciosa na floresta... [laughs] até que alguém pisou num galho seco!')">Narrativa de Suspense</button>
+        <button class="prompt-btn" type="button" onclick="setPrompt('Atenção passageiros: o trem expresso com destino à estação central partirá na plataforma quatro em dois minutos.')">Aviso Aeroporto</button>
+      </div>
+
+      <div class="actions">
+        <div class="left-actions">
+          <button class="btn-optimize" type="button" onclick="optimizeCurrentText()" title="Analisa o texto atual, expande medidas como 168 cm e insere pontuação e tags expressivas automaticamente">
+            ✨ Otimizar Texto
+          </button>
+          <div class="cost-info">
+            <span id="charCount">0 caracteres</span>
+            <span style="margin: 0 0.35rem; opacity: 0.4;">•</span>
+            <span id="costEstimate" class="cost-highlight">Custo: ~0 créditos</span>
+          </div>
+        </div>
+
+        <div class="right-buttons">
+          <button class="btn-test-short" id="btnTestShort" type="button" onclick="generateShortTest()" title="Gera apenas o trecho selecionado com o mouse (ou a 1ª frase) para você testar a voz e pontuação gastando pouquíssimos créditos!">
+            ⚡ Testar Trecho Curto
+          </button>
+
+          <button class="btn-primary" id="btnGenerate" onclick="generateAudio(false)">
+            <span id="btnText">Gerar Áudio Completo</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- WHATSAPP-STYLE WAVEFORM PLAYER -->
+      <div class="audio-player-box" id="playerBox">
+        <div class="player-top-bar">
+          <div class="player-tag">
+            <svg viewBox="0 0 24 24"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67Z"/></svg>
+            <span id="playerTitle">Mensagem de Voz Gerada</span>
+            <span class="cached-notice" id="cachedNotice">⚡ Áudio do Cache (0 créditos gastos)</span>
+          </div>
+
+          <div class="top-actions">
+            <a id="downloadLink" class="btn-download" download="elevenlabs_audio.mp3" href="#">
+              ⬇️ Baixar MP3
+            </a>
+          </div>
+        </div>
+
+        <div class="waveform-bubble">
+          <button class="play-btn-circle" id="playPauseBtn" onclick="togglePlay()" title="Reproduzir / Pausar">
+            <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="pauseIcon" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+
+          <div class="mic-avatar">
+            <svg viewBox="0 0 24 24"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+          </div>
+
+          <div class="waveform-area" id="waveformArea">
+            <canvas id="waveformCanvas"></canvas>
+          </div>
+
+          <div class="waveform-right">
+            <span class="time-badge" id="timeBadge">0:00 / 0:00</span>
+            <button class="speed-chip" id="speedBtn" onclick="toggleSpeed()" title="Velocidade de Reprodução">1x</button>
+          </div>
+        </div>
+
+        <audio id="audioElement" preload="auto" style="display: none;"></audio>
+        <audio id="previewAudioElement" preload="auto" style="display: none;"></audio>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const textInput = document.getElementById('textInput');
+    const charCount = document.getElementById('charCount');
+    const costEstimate = document.getElementById('costEstimate');
+    const creditsBadge = document.getElementById('creditsBadge');
+    const modelDiscountBadge = document.getElementById('modelDiscountBadge');
+    const btnGenerate = document.getElementById('btnGenerate');
+    const btnTestShort = document.getElementById('btnTestShort');
+    const btnText = document.getElementById('btnText');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const modelSelect = document.getElementById('modelSelect');
+    const expressivenessSelect = document.getElementById('expressivenessSelect');
+    const playerBox = document.getElementById('playerBox');
+    const cachedNotice = document.getElementById('cachedNotice');
+    const audioElement = document.getElementById('audioElement');
+    const previewAudioElement = document.getElementById('previewAudioElement');
+    const downloadLink = document.getElementById('downloadLink');
+
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playIcon = document.getElementById('playIcon');
+    const pauseIcon = document.getElementById('pauseIcon');
+    const waveformArea = document.getElementById('waveformArea');
+    const waveformCanvas = document.getElementById('waveformCanvas');
+    const timeBadge = document.getElementById('timeBadge');
+    const speedBtn = document.getElementById('speedBtn');
+
+    let audioContext = null;
+    let currentPeaks = [];
+    let playbackSpeed = 1;
+    let animFrameId = null;
+    let voiceMap = {};
+    const audioLocalCache = new Map();
+
+    const CAMILA_RAW = "Camila tem cerca de 168 cm, com um corpo mediano, de curvas suaves e jeito descontraído, que reflete a postura extrovertida e sempre um pouco inquieta. Sua pele clara, de subtom quente, contrasta de maneira vibrante com os cabelos ruivos acobreados, vivos e ondulados, geralmente soltos ou presos de qualquer jeito quando está na praia. Os olhos, de um mel dourado puxando para o âmbar, parecem captar a luz ao menor sorriso, sempre atentos ao redor, mesmo quando a insegurança tenta se esconder atrás de piadas e gestos abertos. No dia a dia, Camila gosta de roupas leves, como shorts jeans e blusinhas soltas, quase sempre de chinelo colorido; mas, quando sai à noite, aposta sem medo em vestidos estampados, sandálias baixas de tiras e brincos grandes, deixando os cabelos acobreados serem o destaque brilhante que ela ainda está aprendendo a gostar.";
+
+    const CAMILA_OPTIMIZED = "[warmly] Camila tem cerca de um metro e sessenta e oito... com um corpo mediano, de curvas suaves e jeito descontraído, que reflete a postura extrovertida e sempre um pouco inquieta. [smiles]\n\nSua pele clara, de subtom quente, contrasta de maneira vibrante com os cabelos ruivos acobreados — vivos e ondulados — geralmente soltos ou presos de qualquer jeito quando está na praia.\n\nOs olhos, de um mel dourado puxando para o âmbar, parecem captar a luz ao menor sorriso... sempre atentos ao redor, mesmo quando a insegurança tenta se esconder atrás de piadas e gestos abertos. [thoughtful]\n\nNo dia a dia, Camila gosta de roupas leves, como shorts jeans e blusinhas soltas, quase sempre de chinelo colorido... mas, quando sai à noite, aposta sem medo em vestidos estampados, sandálias baixas de tiras e brincos grandes — deixando os cabelos acobreados serem o destaque brilhante... que ela ainda está aprendendo a gostar. [gentle]";
+
+    textInput.addEventListener('input', () => {
+      updateCostEstimate();
+    });
+
+    function updateCostEstimate() {
+      const len = textInput.value.length;
+      charCount.textContent = `${len} caracteres`;
+
+      const isFlash = modelSelect.value === 'eleven_flash_v2_5';
+      modelDiscountBadge.textContent = isFlash ? '⚡ 50% de Desconto em Créditos' : '1x crédito';
+      modelDiscountBadge.style.color = isFlash ? '#34d399' : '#a5b4fc';
+
+      const estimatedCredits = isFlash ? Math.ceil(len * 0.5) : len;
+      costEstimate.textContent = `Custo: ~${estimatedCredits} créditos${isFlash ? ' (Flash)' : ''}`;
+    }
+
+    function setPrompt(text) {
+      textInput.value = text;
+      updateCostEstimate();
+      textInput.focus();
+    }
+
+    function loadCamilaRaw() {
+      setPrompt(CAMILA_RAW);
+    }
+
+    function loadCamilaOptimized() {
+      setPrompt(CAMILA_OPTIMIZED);
+    }
+
+    function loadCamilaText() {
+      loadCamilaOptimized();
+    }
+
+    function insertTag(tag) {
+      const start = textInput.selectionStart;
+      const end = textInput.selectionEnd;
+      const text = textInput.value;
+      const before = text.substring(0, start);
+      const after = text.substring(end, text.length);
+
+      textInput.value = (before.endsWith(' ') || before.length === 0 ? before : before + ' ') + tag + ' ' + after;
+      const newPos = start + tag.length + 2;
+      textInput.selectionStart = textInput.selectionEnd = newPos;
+      textInput.focus();
+      updateCostEstimate();
+    }
+
+    async function optimizeCurrentText() {
+      const current = textInput.value.trim();
+      if (!current) {
+        alert('Digite ou cole algum texto antes de otimizar.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/optimize-text', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: current, style: 'narrative' }),
+        });
+        const data = await res.json();
+        if (data.optimized) {
+          textInput.value = data.optimized;
+          updateCostEstimate();
+        }
+      } catch (e) {
+        console.error('Erro ao otimizar texto:', e);
+      }
+    }
+
+    // Consultar saldo de créditos da conta
+    async function refreshSubscription() {
+      try {
+        const res = await fetch('/api/subscription');
+        const data = await res.json();
+        if (data.remaining !== undefined) {
+          creditsBadge.innerHTML = `⚡ Saldo: <b>${data.remaining.toLocaleString('pt-BR')}</b> / ${data.limit.toLocaleString('pt-BR')} créditos`;
+          if (data.remaining < 1500) {
+            creditsBadge.classList.add('low');
+          } else {
+            creditsBadge.classList.remove('low');
+          }
+        }
+      } catch (e) {
+        console.warn('Erro ao atualizar créditos:', e);
+      }
+    }
+
+    // Carregar vozes da conta
+    async function loadVoices() {
+      try {
+        const res = await fetch('/api/voices');
+        const data = await res.json();
+        if (data.voices && data.voices.length > 0) {
+          voiceSelect.innerHTML = '';
+          data.voices.forEach(v => {
+            voiceMap[v.id] = v;
+            const opt = document.createElement('option');
+            opt.value = v.id;
+            opt.textContent = `${v.name} ${v.description ? '(' + v.description + ')' : ''}`;
+            if (v.name.toLowerCase().includes('sarah')) opt.selected = true;
+            voiceSelect.appendChild(opt);
+          });
+        }
+      } catch (e) {
+        console.warn('Não foi possível carregar vozes:', e);
+      }
+    }
+
+    function onVoiceChange() {
+      // Para qualquer prévia em andamento
+      previewAudioElement.pause();
+    }
+
+    // Tocar prévia oficial gratuita da voz
+    function playVoicePreview() {
+      const selectedId = voiceSelect.value;
+      const voiceInfo = voiceMap[selectedId];
+      if (!voiceInfo || !voiceInfo.previewUrl) {
+        alert('Esta voz não possui arquivo de amostra disponível.');
+        return;
+      }
+
+      previewAudioElement.src = voiceInfo.previewUrl;
+      previewAudioElement.play().catch(e => {
+        console.warn('Erro ao tocar prévia:', e);
+      });
+    }
+
+    refreshSubscription();
+    loadVoices();
+
+    // ==========================================
+    // WAVEFORM ENGINE (Web Audio API + Canvas)
+    // ==========================================
+    async function processAudioForWaveform(arrayBuffer) {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      
+      const audioBuffer = await audioContext.decodeAudioData(arrayBuffer.slice(0));
+      const rawData = audioBuffer.getChannelData(0);
+      
+      const numBars = 75;
+      const blockSize = Math.floor(rawData.length / numBars);
+      const peaks = [];
+
+      for (let i = 0; i < numBars; i++) {
+        const start = i * blockSize;
+        let sum = 0;
+        let max = 0;
+        for (let j = 0; j < blockSize; j++) {
+          const val = Math.abs(rawData[start + j] || 0);
+          if (val > max) max = val;
+          sum += val;
+        }
+        const avg = sum / (blockSize || 1);
+        peaks.push(max * 0.75 + avg * 0.25);
+      }
+
+      const maxPeak = Math.max(...peaks, 0.01);
+      currentPeaks = peaks.map(p => Math.max(0.15, p / maxPeak));
+
+      drawWaveform();
+      updateTimeDisplay();
+    }
+
+    function drawWaveform() {
+      if (!waveformCanvas || !currentPeaks.length) return;
+      const ctx = waveformCanvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = waveformArea.getBoundingClientRect();
+
+      waveformCanvas.width = rect.width * dpr;
+      waveformCanvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+      ctx.clearRect(0, 0, width, height);
+
+      const numBars = currentPeaks.length;
+      const barSpacing = 2.5;
+      const totalSpacing = barSpacing * (numBars - 1);
+      const barWidth = Math.max(2, (width - totalSpacing) / numBars);
+
+      const progress = audioElement.duration ? (audioElement.currentTime / audioElement.duration) : 0;
+      const activeBarIndex = Math.floor(progress * numBars);
+
+      for (let i = 0; i < numBars; i++) {
+        const x = i * (barWidth + barSpacing);
+        const barHeight = Math.max(4, currentPeaks[i] * (height - 8));
+        const y = (height - barHeight) / 2;
+        const radius = barWidth / 2;
+
+        const isPlayed = i <= activeBarIndex;
+        ctx.fillStyle = isPlayed ? '#00c675' : '#334155';
+
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + barWidth - radius, y);
+        ctx.quadraticCurveTo(x + barWidth, y, x + barWidth, y + radius);
+        ctx.lineTo(x + barWidth, y + barHeight - radius);
+        ctx.quadraticCurveTo(x + barWidth, y + barHeight, x + barWidth - radius, y + barHeight);
+        ctx.lineTo(x + radius, y + barHeight);
+        ctx.quadraticCurveTo(x, y + barHeight, x, y + barHeight - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    let isScrubbing = false;
+
+    function seekFromEvent(e) {
+      if (!audioElement.duration) return;
+      const rect = waveformArea.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const pct = Math.max(0, Math.min(1, clickX / rect.width));
+      audioElement.currentTime = pct * audioElement.duration;
+      drawWaveform();
+      updateTimeDisplay();
+    }
+
+    waveformArea.addEventListener('mousedown', (e) => {
+      isScrubbing = true;
+      seekFromEvent(e);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (isScrubbing) seekFromEvent(e);
+    });
+
+    window.addEventListener('mouseup', () => {
+      isScrubbing = false;
+    });
+
+    waveformArea.addEventListener('touchstart', (e) => {
+      isScrubbing = true;
+      if (e.touches.length > 0) seekFromEvent(e.touches[0]);
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (isScrubbing && e.touches.length > 0) seekFromEvent(e.touches[0]);
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      isScrubbing = false;
+    });
+
+    window.addEventListener('resize', () => {
+      drawWaveform();
+    });
+
+    function formatTime(sec) {
+      if (!sec || isNaN(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function updateTimeDisplay() {
+      const cur = formatTime(audioElement.currentTime);
+      const tot = formatTime(audioElement.duration);
+      timeBadge.textContent = `${cur} / ${tot}`;
+    }
+
+    function togglePlay() {
+      if (audioElement.paused) {
+        audioElement.play();
+      } else {
+        audioElement.pause();
+      }
+    }
+
+    function toggleSpeed() {
+      const speeds = [1, 1.5, 2];
+      const nextIdx = (speeds.indexOf(playbackSpeed) + 1) % speeds.length;
+      playbackSpeed = speeds[nextIdx];
+      audioElement.playbackRate = playbackSpeed;
+      speedBtn.textContent = `${playbackSpeed}x`;
+    }
+
+    function onPlayStateChange() {
+      if (audioElement.paused) {
+        playIcon.style.display = 'block';
+        pauseIcon.style.display = 'none';
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+      } else {
+        playIcon.style.display = 'none';
+        pauseIcon.style.display = 'block';
+        tickPlayback();
+      }
+    }
+
+    function tickPlayback() {
+      drawWaveform();
+      updateTimeDisplay();
+      if (!audioElement.paused) {
+        animFrameId = requestAnimationFrame(tickPlayback);
+      }
+    }
+
+    audioElement.addEventListener('play', onPlayStateChange);
+    audioElement.addEventListener('pause', onPlayStateChange);
+    audioElement.addEventListener('ended', () => {
+      onPlayStateChange();
+      audioElement.currentTime = 0;
+      drawWaveform();
+      updateTimeDisplay();
+    });
+    audioElement.addEventListener('timeupdate', () => {
+      updateTimeDisplay();
+    });
+
+    // ==========================================
+    // SMART GENERATE AUDIO (With Local Cache & Short Test)
+    // ==========================================
+    function getSelectedOrFirstSentence() {
+      const selStart = textInput.selectionStart;
+      const selEnd = textInput.selectionEnd;
+      if (selStart !== selEnd) {
+        return textInput.value.substring(selStart, selEnd).trim();
+      }
+      
+      const val = textInput.value.trim();
+      // Pega a primeira frase ou os primeiros 100 caracteres
+      const firstSentenceMatch = val.match(/^.+?(\.|\?|\!|\n)/);
+      if (firstSentenceMatch && firstSentenceMatch[0].length > 10) {
+        return firstSentenceMatch[0].trim();
+      }
+      return val.slice(0, 100).trim();
+    }
+
+    function generateShortTest() {
+      const snippet = getSelectedOrFirstSentence();
+      if (!snippet) {
+        alert('Digite algum texto primeiro.');
+        return;
+      }
+      generateAudio(true, snippet);
+    }
+
+    async function generateAudio(isTestOnly = false, customText = null) {
+      const fullText = textInput.value.trim();
+      const textToSynthesize = customText || fullText;
+
+      if (!textToSynthesize) {
+        alert('Por favor, digite ou selecione um texto antes de gerar.');
+        return;
+      }
+
+      const voiceId = voiceSelect.value;
+      const modelId = modelSelect.value;
+      const stability = expressivenessSelect.value;
+
+      // Chave única para verificar cache local
+      const cacheKey = `${voiceId}_${modelId}_${stability}_${textToSynthesize}`;
+
+      btnGenerate.disabled = true;
+      btnTestShort.disabled = true;
+      btnText.innerHTML = isTestOnly ? '<span class="spinner"></span> Testando trecho...' : '<span class="spinner"></span> Gerando áudio...';
+
+      try {
+        let blob, arrayBuffer;
+
+        // Se já gerou exatamente este áudio nesta sessão, busca do cache sem gastar créditos!
+        if (audioLocalCache.has(cacheKey)) {
+          const cached = audioLocalCache.get(cacheKey);
+          blob = cached.blob;
+          arrayBuffer = cached.arrayBuffer;
+          cachedNotice.style.display = 'inline-block';
+        } else {
+          cachedNotice.style.display = 'none';
+          const res = await fetch('/api/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              text: textToSynthesize,
+              voiceId,
+              modelId,
+              stability,
+            }),
+          });
+
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.error || `Erro HTTP ${res.status}`);
+          }
+
+          blob = await res.blob();
+          arrayBuffer = await blob.arrayBuffer();
+
+          // Salvar no cache
+          audioLocalCache.set(cacheKey, { blob, arrayBuffer });
+          // Atualiza o saldo restante após gastar
+          setTimeout(refreshSubscription, 1000);
+        }
+
+        const url = URL.createObjectURL(blob);
+        audioElement.src = url;
+        downloadLink.href = url;
+
+        playerBox.classList.add('visible');
+        await processAudioForWaveform(arrayBuffer);
+
+        audioElement.play().catch(() => {});
+      } catch (err) {
+        alert(`Erro ao gerar áudio: ${err.message}`);
+      } finally {
+        btnGenerate.disabled = false;
+        btnTestShort.disabled = false;
+        btnText.innerHTML = 'Gerar Áudio Completo';
+      }
+    }
+  </script>
+</body>
+</html>
